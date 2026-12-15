@@ -1,0 +1,10 @@
+{
+  "name": "AMC Smart Campus Navigator",
+  "description": "Smart Campus Navigation System for AMC Engineering College featuring an interactive OpenStreetMap studio, accessible turn-by-turn routing, floor-wise room finder, and local admin dashboard.",
+  "requestFramePermissions": [
+    "geolocation"
+  ],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
