@@ -1,10 +1,24 @@
-# AMC Smart Campus Navigator
+<div align="center">
+  <img src="docs/banner.svg" alt="AMC Smart Campus Navigator" width="100%" />
+  <br/><br/>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-34D399?style=flat-square&labelColor=0F172A" alt="MIT License"/></a> <img src="https://img.shields.io/badge/TypeScript-React%2019-38BDF8?style=flat-square&labelColor=0F172A" alt="TypeScript & React"/> <img src="https://img.shields.io/badge/Maps-OpenStreetMap%20%2B%20Leaflet-10B981?style=flat-square&labelColor=0F172A" alt="OpenStreetMap & Leaflet"/>
+</div>
+
 
 Smart Campus Navigation System for **AMC Engineering College (AMCEC)**, Bengaluru — an interactive web app featuring an OpenStreetMap studio, accessible turn-by-turn walking routes, a floor-wise room finder, a 360° campus panorama viewer, directories, and a local admin dashboard.
 
 > **Campus:** 18th K.M., Kalkere, Bannerghatta Main Road, Bengaluru, Karnataka 560083, India  
 > *Affiliated to VTU, Belagavi · Approved by AICTE*
 
+## Visual Showcase
+
+<table>
+  <tr>
+    <td align="center" width="33%"><img src="src/assets/images/hero_amc_campus_1796644156126.jpg" alt="AMC Campus" width="100%"/><br/><sub><strong>AMC Campus View</strong></sub></td>
+    <td align="center" width="33%"><img src="src/assets/images/amc_central_library_1796644155636.jpg" alt="AMC Central Library" width="100%"/><br/><sub><strong>Central Library</strong></sub></td>
+    <td align="center" width="33%"><img src="src/assets/images/amc_engineering_lab_1796644157039.jpg" alt="AMC Engineering Lab" width="100%"/><br/><sub><strong>Engineering Lab</strong></sub></td>
+  </tr>
+</table>
 ---
 
 ## Features
@@ -20,6 +34,15 @@ Smart Campus Navigation System for **AMC Engineering College (AMCEC)**, Bengalur
 
 > **Note:** Default campus pins, room numbers, and pathways are pre-populated with realistic sample data anchored on AMC Engineering College and can be customized anytime in the Admin Dashboard.
 
+## Visual Showcase
+
+<table>
+  <tr>
+    <td align="center" width="33%"><img src="src/assets/images/hero_amc_campus_1796644156126.jpg" alt="AMC Campus" width="100%"/><br/><sub><strong>AMC Campus View</strong></sub></td>
+    <td align="center" width="33%"><img src="src/assets/images/amc_central_library_1796644155636.jpg" alt="AMC Central Library" width="100%"/><br/><sub><strong>Central Library</strong></sub></td>
+    <td align="center" width="33%"><img src="src/assets/images/amc_engineering_lab_1796644157039.jpg" alt="AMC Engineering Lab" width="100%"/><br/><sub><strong>Engineering Lab</strong></sub></td>
+  </tr>
+</table>
 ---
 
 ## Tech Stack
@@ -32,6 +55,15 @@ Smart Campus Navigation System for **AMC Engineering College (AMCEC)**, Bengalur
 | Backend | Express 4 (`server.ts`) with atomic JSON file storage |
 | Client Storage | IndexedDB + `BroadcastChannel` cross-tab sync |
 
+## Visual Showcase
+
+<table>
+  <tr>
+    <td align="center" width="33%"><img src="src/assets/images/hero_amc_campus_1796644156126.jpg" alt="AMC Campus" width="100%"/><br/><sub><strong>AMC Campus View</strong></sub></td>
+    <td align="center" width="33%"><img src="src/assets/images/amc_central_library_1796644155636.jpg" alt="AMC Central Library" width="100%"/><br/><sub><strong>Central Library</strong></sub></td>
+    <td align="center" width="33%"><img src="src/assets/images/amc_engineering_lab_1796644157039.jpg" alt="AMC Engineering Lab" width="100%"/><br/><sub><strong>Engineering Lab</strong></sub></td>
+  </tr>
+</table>
 ---
 
 ## Getting Started
@@ -81,6 +113,15 @@ NODE_ENV=production npm start
 
 > On Windows PowerShell: `$env:NODE_ENV="production"; npm start`
 
+## Visual Showcase
+
+<table>
+  <tr>
+    <td align="center" width="33%"><img src="src/assets/images/hero_amc_campus_1796644156126.jpg" alt="AMC Campus" width="100%"/><br/><sub><strong>AMC Campus View</strong></sub></td>
+    <td align="center" width="33%"><img src="src/assets/images/amc_central_library_1796644155636.jpg" alt="AMC Central Library" width="100%"/><br/><sub><strong>Central Library</strong></sub></td>
+    <td align="center" width="33%"><img src="src/assets/images/amc_engineering_lab_1796644157039.jpg" alt="AMC Engineering Lab" width="100%"/><br/><sub><strong>Engineering Lab</strong></sub></td>
+  </tr>
+</table>
 ---
 
 ## Available Scripts
@@ -94,6 +135,15 @@ NODE_ENV=production npm start
 | `npm run lint` | Type-check with `tsc --noEmit` |
 | `npm run clean` | Remove `dist` and `server.js` |
 
+## Visual Showcase
+
+<table>
+  <tr>
+    <td align="center" width="33%"><img src="src/assets/images/hero_amc_campus_1796644156126.jpg" alt="AMC Campus" width="100%"/><br/><sub><strong>AMC Campus View</strong></sub></td>
+    <td align="center" width="33%"><img src="src/assets/images/amc_central_library_1796644155636.jpg" alt="AMC Central Library" width="100%"/><br/><sub><strong>Central Library</strong></sub></td>
+    <td align="center" width="33%"><img src="src/assets/images/amc_engineering_lab_1796644157039.jpg" alt="AMC Engineering Lab" width="100%"/><br/><sub><strong>Engineering Lab</strong></sub></td>
+  </tr>
+</table>
 ---
 
 ## API Endpoints
@@ -103,6 +153,15 @@ NODE_ENV=production npm start
 | `GET` | `/api/campus-state` | Returns the persisted campus state envelope (`exists`, `updatedAt`, `state`). |
 | `PUT` | `/api/campus-state` | Validates, sanitizes, and atomically writes campus state to `data/campus-state.json`. Requires same-origin request and header `X-Requested-With: campus-nav`. |
 
+## Visual Showcase
+
+<table>
+  <tr>
+    <td align="center" width="33%"><img src="src/assets/images/hero_amc_campus_1796644156126.jpg" alt="AMC Campus" width="100%"/><br/><sub><strong>AMC Campus View</strong></sub></td>
+    <td align="center" width="33%"><img src="src/assets/images/amc_central_library_1796644155636.jpg" alt="AMC Central Library" width="100%"/><br/><sub><strong>Central Library</strong></sub></td>
+    <td align="center" width="33%"><img src="src/assets/images/amc_engineering_lab_1796644157039.jpg" alt="AMC Engineering Lab" width="100%"/><br/><sub><strong>Engineering Lab</strong></sub></td>
+  </tr>
+</table>
 ---
 
 ## Project Structure
@@ -134,6 +193,15 @@ NODE_ENV=production npm start
 └── .env.example                       # Environment variable template
 ```
 
+## Visual Showcase
+
+<table>
+  <tr>
+    <td align="center" width="33%"><img src="src/assets/images/hero_amc_campus_1796644156126.jpg" alt="AMC Campus" width="100%"/><br/><sub><strong>AMC Campus View</strong></sub></td>
+    <td align="center" width="33%"><img src="src/assets/images/amc_central_library_1796644155636.jpg" alt="AMC Central Library" width="100%"/><br/><sub><strong>Central Library</strong></sub></td>
+    <td align="center" width="33%"><img src="src/assets/images/amc_engineering_lab_1796644157039.jpg" alt="AMC Engineering Lab" width="100%"/><br/><sub><strong>Engineering Lab</strong></sub></td>
+  </tr>
+</table>
 ---
 
 ## License
