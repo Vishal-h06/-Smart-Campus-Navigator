@@ -138,4 +138,4 @@ NODE_ENV=production npm start
 
 ## License
 
-No license file is currently included in this repository. All rights reserved by the repository owner unless otherwise specified.
+This project is licensed under the [MIT License](LICENSE).
