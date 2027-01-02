@@ -3,7 +3,7 @@ import { motion } from 'motion/react';
 import {
   Accessibility,
   Compass,
-  Layers,
+  Globe,
   MapPin,
   Route,
   ShieldCheck,
@@ -29,9 +29,9 @@ export const AboutView: React.FC = () => {
     },
     {
       num: '03.',
-      title: 'Floor-Wise Indoor Directory',
-      desc: 'Inspect classrooms, engineering laboratories, department offices, seminar halls, accessible washrooms, and RO water points floor by floor before you walk.',
-      icon: Layers,
+      title: 'Interactive 3D Campus View',
+      desc: 'Explore AMC Engineering College buildings, landmarks, and surrounding roads from an interactive 3D perspective to orient yourself before starting your walk.',
+      icon: Globe,
     },
     {
       num: '04.',
