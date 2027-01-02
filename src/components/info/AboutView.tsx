@@ -1,4 +1,5 @@
 import React from 'react';
+import { motion } from 'motion/react';
 import {
   Accessibility,
   Compass,
@@ -65,7 +66,7 @@ export const AboutView: React.FC = () => {
             <button
               type="button"
               onClick={() => setActiveSection('map')}
-              className="inline-flex items-center gap-2 rounded-xl bg-blue-700 hover:bg-blue-800 dark:bg-[#38BDF8] dark:hover:bg-[#56CAF9] px-5 py-2.5 text-sm font-semibold text-white dark:text-[#0B1522] transition-all duration-200 hover:-translate-y-0.5 cursor-pointer"
+              className="btn-sheen inline-flex items-center gap-2 rounded-xl bg-blue-700 hover:bg-blue-800 dark:bg-[#38BDF8] dark:hover:bg-[#56CAF9] px-5 py-2.5 text-sm font-semibold text-white dark:text-[#0B1522] transition-all duration-200 hover:-translate-y-0.5 cursor-pointer"
             >
               <Route className="h-4 w-4" />
               <span>Open Campus Map</span>
@@ -98,12 +99,17 @@ export const AboutView: React.FC = () => {
           Core Wayfinding Capabilities
         </h2>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-          {capabilities.map((cap) => {
+          {capabilities.map((cap, idx) => {
             const Icon = cap.icon;
             return (
-              <div
+              <motion.div
                 key={cap.num}
-                className="rounded-xl border border-slate-200 dark:border-[#304158] bg-white dark:bg-[#1B2B40] p-6 space-y-3 shadow-xs hover:border-slate-300 dark:hover:border-[#38BDF8]/45 transition-all duration-200 hover:-translate-y-0.5"
+                initial={{ opacity: 0, y: 18 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.15 }}
+                transition={{ duration: 0.38, delay: idx * 0.06, ease: [0.16, 1, 0.3, 1] }}
+                whileHover={{ y: -3 }}
+                className="rounded-xl border border-slate-200 dark:border-[#304158] bg-white dark:bg-[#1B2B40] p-6 space-y-3 shadow-xs hover:border-slate-300 dark:hover:border-[#38BDF8]/50 hover:shadow-lg dark:hover:shadow-[0_14px_32px_-12px_rgba(56,189,248,0.2)] transition-colors duration-200"
               >
                 <div className="flex items-center justify-between">
                   <span className="font-mono text-sm font-semibold text-blue-700 dark:text-[#38BDF8]">
@@ -119,7 +125,7 @@ export const AboutView: React.FC = () => {
                 <p className="text-sm text-[#475569] dark:text-slate-300 leading-relaxed">
                   {cap.desc}
                 </p>
-              </div>
+              </motion.div>
             );
           })}
         </div>

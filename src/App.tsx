@@ -12,10 +12,25 @@ import { FacilitiesView } from './components/directories/FacilitiesView';
 import { AboutView } from './components/info/AboutView';
 import { ContactView } from './components/info/ContactView';
 import { AdminDashboard } from './components/admin/AdminDashboard';
+import { CampusLoader } from './components/common/CampusLoader';
+import { CursorEffect } from './components/common/CursorEffect';
+import { installGlobalButtonRipple } from './utils/ripple';
 
 const CampusShell: React.FC = () => {
-  const { activeSection, toast, dismissToast } = useCampus();
+  const { activeSection, toast, dismissToast, campusInfo } = useCampus();
   const [mapsQuotaExceeded, setMapsQuotaExceeded] = useState(false);
+  const [showInitialLoader, setShowInitialLoader] = useState(true);
+
+  useEffect(() => {
+    const cleanupRipple = installGlobalButtonRipple();
+    const timer = window.setTimeout(() => {
+      setShowInitialLoader(false);
+    }, 680);
+    return () => {
+      cleanupRipple();
+      window.clearTimeout(timer);
+    };
+  }, []);
 
   useEffect(() => {
     const onQuotaExceeded = () => setMapsQuotaExceeded(true);
@@ -27,6 +42,8 @@ const CampusShell: React.FC = () => {
 
   return (
     <div className="min-h-screen flex flex-col campus-ambient-canvas text-[#334155] dark:text-[#F1F5F9] pb-[78px] xl:pb-0 transition-colors">
+      <CampusLoader visible={showInitialLoader} collegeName={campusInfo.collegeName} />
+      <CursorEffect />
       <AnimatePresence>
         {mapsQuotaExceeded && (
           <motion.div

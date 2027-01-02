@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
 import {
   Building2,
   FlaskConical,
@@ -94,8 +95,16 @@ export const DepartmentsView: React.FC = () => {
       </div>
 
       {/* Department Grid */}
+      <AnimatePresence mode="popLayout">
       {filtered.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-slate-300 dark:border-[#304158] bg-white/70 dark:bg-[#1B2B40]/60 p-10 text-center">
+        <motion.div
+          key="dept-empty"
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -8 }}
+          transition={{ duration: 0.2 }}
+          className="rounded-xl border border-dashed border-slate-300 dark:border-[#304158] bg-white/70 dark:bg-[#1B2B40]/60 p-10 text-center"
+        >
           <p className="text-sm font-medium text-[#1E293B] dark:text-[#F1F5F9]">
             No departments matched &ldquo;{search}&rdquo;.
           </p>
@@ -109,15 +118,22 @@ export const DepartmentsView: React.FC = () => {
           >
             Reset filters
           </button>
-        </div>
+        </motion.div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          {filtered.map((dept) => {
+        <motion.div layout className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <AnimatePresence mode="popLayout">
+          {filtered.map((dept, idx) => {
             const building = locMap.get(dept.buildingId);
             return (
-              <article
+              <motion.article
                 key={dept.id}
-                className="flex flex-col justify-between rounded-xl border border-slate-200 dark:border-[#304158] bg-white dark:bg-[#1B2B40] p-6 shadow-xs hover:border-slate-300 dark:hover:border-[#38BDF8]/45 transition-all duration-200 hover:-translate-y-0.5"
+                layout
+                initial={{ opacity: 0, y: 16, scale: 0.98 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.96 }}
+                transition={{ duration: 0.28, delay: Math.min(idx * 0.04, 0.24), ease: [0.16, 1, 0.3, 1] }}
+                whileHover={{ y: -4 }}
+                className="flex flex-col justify-between rounded-xl border border-slate-200 dark:border-[#304158] bg-white dark:bg-[#1B2B40] p-6 shadow-xs hover:border-slate-300 dark:hover:border-[#38BDF8]/50 hover:shadow-lg dark:hover:shadow-[0_14px_32px_-12px_rgba(56,189,248,0.2)] transition-colors duration-200"
               >
                 <div className="space-y-4">
                   <div className="flex items-start justify-between gap-4">
@@ -214,17 +230,19 @@ export const DepartmentsView: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => openOnMap(dept.buildingId, { startRouting: true })}
-                    className="inline-flex items-center gap-1.5 rounded-lg bg-blue-700 hover:bg-blue-800 dark:bg-[#38BDF8] dark:hover:bg-[#56CAF9] px-4 py-2 text-xs font-semibold text-white dark:text-[#0B1522] transition-colors cursor-pointer whitespace-nowrap"
+                    className="btn-sheen inline-flex items-center gap-1.5 rounded-lg bg-blue-700 hover:bg-blue-800 dark:bg-[#38BDF8] dark:hover:bg-[#56CAF9] px-4 py-2 text-xs font-semibold text-white dark:text-[#0B1522] transition-colors cursor-pointer whitespace-nowrap"
                   >
                     <Navigation className="h-3.5 w-3.5" />
                     <span>Navigate Here</span>
                   </button>
                 </div>
-              </article>
+              </motion.article>
             );
           })}
-        </div>
+          </AnimatePresence>
+        </motion.div>
       )}
+      </AnimatePresence>
 
       <LocationDetailModal
         location={inspectedLoc}

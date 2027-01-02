@@ -343,7 +343,7 @@ export const HomeView: React.FC = () => {
               initial={{ opacity: 0, scale: 0.97, y: 18 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               transition={{ duration: 0.56, delay: 0.12, ease: EASE_OUT }}
-              className="group lg:col-span-7 relative w-full mx-auto rounded-2xl overflow-hidden border border-slate-300 dark:border-[#304158] bg-[#101C2C] min-h-[325px] sm:min-h-[375px] lg:min-h-[440px] xl:min-h-[455px] shadow-lg transition-shadow duration-300 hover:shadow-[0_22px_50px_-14px_rgba(14,165,233,0.28)] dark:hover:shadow-[0_24px_56px_-14px_rgba(56,189,248,0.22)]"
+              className="hero-float-subtle group lg:col-span-7 relative w-full mx-auto rounded-2xl overflow-hidden border border-slate-300 dark:border-[#304158] bg-[#101C2C] min-h-[325px] sm:min-h-[375px] lg:min-h-[440px] xl:min-h-[455px] shadow-lg transition-shadow duration-300 hover:shadow-[0_22px_50px_-14px_rgba(14,165,233,0.28)] dark:hover:shadow-[0_24px_56px_-14px_rgba(56,189,248,0.22)]"
             >
               {!heroImgFailed ? (
                 <motion.div

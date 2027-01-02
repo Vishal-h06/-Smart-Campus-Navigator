@@ -82,7 +82,7 @@ export const LocationAvatar: React.FC<LocationAvatarProps> = ({
           alt={location.name}
           referrerPolicy="no-referrer"
           onError={() => setImgFailed(true)}
-          className="h-full w-full object-cover object-center"
+          className="h-full w-full object-cover object-center transition-transform duration-300 ease-out hover:scale-110 group-hover:scale-110"
         />
       </span>
     );

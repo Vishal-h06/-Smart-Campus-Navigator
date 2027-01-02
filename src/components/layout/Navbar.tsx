@@ -148,13 +148,21 @@ export const Navbar: React.FC = () => {
       <div className="mx-auto w-full max-w-[1440px] px-3 sm:px-6 lg:px-8">
         <div className="flex h-[58px] sm:h-[68px] items-center justify-between gap-2 sm:gap-4 min-w-0">
           {/* Left: AMC Engineering College Logo & Brand */}
-          <button
+          <motion.button
+            initial={{ opacity: 0, x: -12 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ duration: 0.42, ease: [0.16, 1, 0.3, 1] }}
+            whileTap={{ scale: 0.98 }}
             type="button"
             onClick={() => handleNav('home')}
             aria-label={`${campusInfo.collegeName} Home`}
             className="group flex min-w-0 items-center gap-2 sm:gap-2.5 text-left whitespace-nowrap sm:shrink-0 cursor-pointer rounded-xl py-1 pr-1.5 transition-transform duration-200 hover:translate-y-[-0.5px]"
           >
-            <span className="relative flex h-9 w-9 sm:h-10 sm:w-10 items-center justify-center rounded-xl shrink-0">
+            <motion.span
+              whileHover={{ rotate: [0, -6, 6, 0] }}
+              transition={{ duration: 0.45 }}
+              className="relative flex h-9 w-9 sm:h-10 sm:w-10 items-center justify-center rounded-xl shrink-0"
+            >
               <span
                 aria-hidden="true"
                 className="pointer-events-none absolute -inset-0.5 rounded-xl bg-gradient-to-br from-sky-400/0 via-sky-400/0 to-indigo-400/0 group-hover:from-sky-400/35 group-hover:via-[#38BDF8]/25 group-hover:to-indigo-400/35 blur-[4px] transition-all duration-200"
@@ -172,12 +180,12 @@ export const Navbar: React.FC = () => {
                   <Compass className="h-5 w-5" aria-hidden={true} />
                 </span>
               )}
-            </span>
+            </motion.span>
 
             <span className="truncate font-display text-[14px] sm:text-base 2xl:text-[17px] font-bold tracking-tight text-[#172554] dark:text-[#F1F5F9] group-hover:text-[#0284C7] dark:group-hover:text-[#38BDF8] transition-colors duration-200">
               {campusInfo.collegeName}
             </span>
-          </button>
+          </motion.button>
 
           {/* Center: Desktop Futuristic Glass Navigation Rail (Unchanged) */}
           <nav
@@ -218,11 +226,13 @@ export const Navbar: React.FC = () => {
                     />
                     <span className="relative z-10">{item.label}</span>
 
-                    {/* Animated luminous active indicator line */}
+                    {/* Animated luminous active & hover underline indicator */}
                     <span
                       aria-hidden="true"
                       className={`pointer-events-none absolute left-1/2 -bottom-[5px] h-[2px] w-7 -translate-x-1/2 rounded-full bg-gradient-to-r from-transparent via-[#0284C7] to-transparent dark:via-[#38BDF8] transition-all duration-200 ${
-                        isActive ? 'opacity-100 scale-x-100' : 'opacity-0 scale-x-0'
+                        isActive
+                          ? 'opacity-100 scale-x-100'
+                          : 'opacity-0 scale-x-0 group-hover:opacity-80 group-hover:scale-x-100'
                       }`}
                     />
                   </button>

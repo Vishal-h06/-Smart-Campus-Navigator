@@ -85,33 +85,38 @@ function createMarkerIcon(
   const safeName = escapeHtml(loc.name);
   const validatedImg = safeImageUrl(loc.image);
 
+  const isHighlighted = isSelected || isRouteEnd;
+  const pulseRadius = validatedImg ? '9999px' : '12px';
+
   if (validatedImg) {
     const safeSrc = escapeHtml(validatedImg);
     return L.divIcon({
       className: 'campus-marker-icon',
-      iconSize: [38, 38],
-      iconAnchor: [19, 19],
-      popupAnchor: [0, -20],
+      iconSize: [40, 40],
+      iconAnchor: [20, 20],
+      popupAnchor: [0, -21],
       html: `
-        <div style="
-          width: 36px;
-          height: 36px;
-          border-radius: 9999px;
-          background: ${bg};
-          border: 2.5px solid #ffffff;
-          outline: 2px solid ${bg};
-          box-shadow: ${ring};
-          overflow: hidden;
-          transform: scale(${scale});
-          transition: transform 150ms ease;
-          cursor: ${isAdminMode ? 'grab' : 'pointer'};
-        " title="${safeName}${isAdminMode ? ' (Drag to move)' : ''}">
-          <img
-            src="${safeSrc}"
-            alt="${safeName}"
-            referrerpolicy="no-referrer"
-            style="width: 100%; height: 100%; object-fit: cover; object-position: center; display: block;"
-          />
+        <div class="campus-marker-wrap" style="color: ${bg};">
+          <span class="campus-marker-pulse${isHighlighted ? ' campus-marker-pulse-active' : ''}" style="border-radius: ${pulseRadius};"></span>
+          <div class="campus-marker-inner" style="
+            width: 36px;
+            height: 36px;
+            border-radius: 9999px;
+            background: ${bg};
+            border: 2.5px solid #ffffff;
+            outline: 2px solid ${bg};
+            box-shadow: ${ring};
+            overflow: hidden;
+            transform: scale(${scale});
+            cursor: ${isAdminMode ? 'grab' : 'pointer'};
+          " title="${safeName}${isAdminMode ? ' (Drag to move)' : ''}">
+            <img
+              src="${safeSrc}"
+              alt="${safeName}"
+              referrerpolicy="no-referrer"
+              style="width: 100%; height: 100%; object-fit: cover; object-position: center; display: block;"
+            />
+          </div>
         </div>
       `,
     });
@@ -119,30 +124,32 @@ function createMarkerIcon(
 
   return L.divIcon({
     className: 'campus-marker-icon',
-    iconSize: [34, 34],
-    iconAnchor: [17, 17],
-    popupAnchor: [0, -18],
+    iconSize: [36, 36],
+    iconAnchor: [18, 18],
+    popupAnchor: [0, -19],
     html: `
-      <div style="
-        width: 32px;
-        height: 32px;
-        border-radius: 10px;
-        background: ${bg};
-        color: #ffffff;
-        border: 2px solid #ffffff;
-        box-shadow: ${ring};
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-family: 'JetBrains Mono', monospace;
-        font-size: 9px;
-        font-weight: 700;
-        letter-spacing: -0.02em;
-        transform: scale(${scale});
-        transition: transform 150ms ease;
-        cursor: ${isAdminMode ? 'grab' : 'pointer'};
-      " title="${safeName}${isAdminMode ? ' (Drag to move)' : ''}">
-        ${escapeHtml(loc.shortCode.slice(0, 3))}
+      <div class="campus-marker-wrap" style="color: ${bg};">
+        <span class="campus-marker-pulse${isHighlighted ? ' campus-marker-pulse-active' : ''}" style="border-radius: ${pulseRadius};"></span>
+        <div class="campus-marker-inner" style="
+          width: 32px;
+          height: 32px;
+          border-radius: 10px;
+          background: ${bg};
+          color: #ffffff;
+          border: 2px solid #ffffff;
+          box-shadow: ${ring};
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          font-family: 'JetBrains Mono', monospace;
+          font-size: 9px;
+          font-weight: 700;
+          letter-spacing: -0.02em;
+          transform: scale(${scale});
+          cursor: ${isAdminMode ? 'grab' : 'pointer'};
+        " title="${safeName}${isAdminMode ? ' (Drag to move)' : ''}">
+          ${escapeHtml(loc.shortCode.slice(0, 3))}
+        </div>
       </div>
     `,
   });
@@ -494,6 +501,7 @@ export const CampusLeafletMap: React.FC<CampusLeafletMapProps> = ({
           dashArray: '0.1 9',
           lineCap: 'round',
           lineJoin: 'round',
+          className: 'campus-route-dots-animated',
         }).addTo(layer);
       }
     }
@@ -515,6 +523,7 @@ export const CampusLeafletMap: React.FC<CampusLeafletMapProps> = ({
           dashArray: '0.1 9',
           lineCap: 'round',
           lineJoin: 'round',
+          className: 'campus-route-dots-animated',
         }).addTo(layer);
       }
     }
@@ -528,14 +537,15 @@ export const CampusLeafletMap: React.FC<CampusLeafletMapProps> = ({
       lineJoin: 'round',
     }).addTo(layer);
 
-    // Core crisp blue route line following actual OSM roads & campus pathways
+    // Core crisp animated blue route line following actual OSM roads & campus pathways
     const routeLine = L.polyline(route.coordinates, {
       color: coreBlue,
       weight: 5,
       opacity: 0.98,
-      dashArray: route.accessibleMode ? '0.1 10' : undefined,
+      dashArray: route.accessibleMode ? '0.1 10' : '10 8',
       lineCap: 'round',
       lineJoin: 'round',
+      className: route.accessibleMode ? 'campus-route-dots-animated' : 'campus-route-animated',
     }).addTo(layer);
 
     // Road-snapped Start & Destination nodes

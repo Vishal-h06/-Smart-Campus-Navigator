@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
 import L from 'leaflet';
 import {
   Accessibility,
@@ -605,13 +606,21 @@ export const MapStudio: React.FC = () => {
                   onClick={() =>
                     setMapIntent((prev) => ({ ...prev, categoryFilter: tab.id }))
                   }
-                  className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-all duration-200 whitespace-nowrap shrink-0 cursor-pointer ${
+                  className={`relative px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors duration-200 whitespace-nowrap shrink-0 cursor-pointer ${
                     active
-                      ? 'bg-blue-700 dark:bg-[#38BDF8] text-white dark:text-[#0B1522] shadow-xs'
+                      ? 'text-white dark:text-[#0B1522]'
                       : 'text-[#334155] dark:text-slate-300 hover:text-[#172554] hover:bg-white/70 dark:hover:text-[#F1F5F9] dark:hover:bg-[#24364D]/60'
                   }`}
                 >
-                  {tab.label}
+                  {active && (
+                    <motion.span
+                      layoutId="map-category-pill"
+                      transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                      aria-hidden="true"
+                      className="absolute inset-0 rounded-lg bg-blue-700 dark:bg-[#38BDF8] shadow-xs"
+                    />
+                  )}
+                  <span className="relative z-10">{tab.label}</span>
                 </button>
               );
             })}
@@ -647,8 +656,15 @@ export const MapStudio: React.FC = () => {
               )}
 
               {/* Live Search Dropdown */}
-              {searchHits.length > 0 && (
-                <div className="absolute left-0 right-0 top-full mt-1.5 z-30 max-h-64 overflow-y-auto rounded-xl border border-slate-300 dark:border-[#304158] bg-white dark:bg-[#1B2B40] midnight-glass shadow-xl divide-y divide-slate-200 dark:divide-[#304158]">
+              <AnimatePresence>
+                {searchHits.length > 0 && (
+                  <motion.div
+                    initial={{ opacity: 0, y: 6, scale: 0.98 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    exit={{ opacity: 0, y: 4, scale: 0.98 }}
+                    transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
+                    className="absolute left-0 right-0 top-full mt-1.5 z-30 max-h-64 overflow-y-auto rounded-xl border border-slate-300 dark:border-[#304158] bg-white dark:bg-[#1B2B40] midnight-glass shadow-xl divide-y divide-slate-200 dark:divide-[#304158]"
+                  >
                   {searchHits.map((hit) => {
                     const hitLoc = locations.find((l) => l.id === hit.locationId);
                     return (
@@ -695,8 +711,9 @@ export const MapStudio: React.FC = () => {
                       </div>
                     );
                   })}
-                </div>
-              )}
+                  </motion.div>
+                )}
+              </AnimatePresence>
             </div>
 
             {/* Panel Mode Switcher */}
@@ -708,39 +725,63 @@ export const MapStudio: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setActiveSideTab('route')}
-                className={`flex items-center justify-center gap-1.5 py-2 text-xs font-semibold rounded-lg transition-all duration-200 cursor-pointer whitespace-nowrap ${
+                className={`relative flex items-center justify-center gap-1.5 py-2 text-xs font-semibold rounded-lg transition-colors duration-200 cursor-pointer whitespace-nowrap ${
                   activeSideTab === 'route'
-                    ? 'bg-white dark:bg-[#24364D] text-[#172554] dark:text-[#38BDF8] shadow-xs'
+                    ? 'text-[#172554] dark:text-[#38BDF8]'
                     : 'text-[#475569] dark:text-slate-400 hover:text-[#172554] dark:hover:text-[#F1F5F9]'
                 }`}
               >
-                <Route className="h-3.5 w-3.5" />
-                <span>Route</span>
+                {activeSideTab === 'route' && (
+                  <motion.span
+                    layoutId="map-side-tab-pill"
+                    transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                    aria-hidden="true"
+                    className="absolute inset-0 rounded-lg bg-white dark:bg-[#24364D] shadow-xs"
+                  />
+                )}
+                <Route className="relative z-10 h-3.5 w-3.5" />
+                <span className="relative z-10">Route</span>
               </button>
               <button
                 type="button"
                 onClick={() => setActiveSideTab('details')}
-                className={`flex items-center justify-center gap-1.5 py-2 text-xs font-semibold rounded-lg transition-all duration-200 cursor-pointer whitespace-nowrap ${
+                className={`relative flex items-center justify-center gap-1.5 py-2 text-xs font-semibold rounded-lg transition-colors duration-200 cursor-pointer whitespace-nowrap ${
                   activeSideTab === 'details'
-                    ? 'bg-white dark:bg-[#24364D] text-[#172554] dark:text-[#38BDF8] shadow-xs'
+                    ? 'text-[#172554] dark:text-[#38BDF8]'
                     : 'text-[#475569] dark:text-slate-400 hover:text-[#172554] dark:hover:text-[#F1F5F9]'
                 }`}
               >
-                <MapPin className="h-3.5 w-3.5" />
-                <span>Floors</span>
+                {activeSideTab === 'details' && (
+                  <motion.span
+                    layoutId="map-side-tab-pill"
+                    transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                    aria-hidden="true"
+                    className="absolute inset-0 rounded-lg bg-white dark:bg-[#24364D] shadow-xs"
+                  />
+                )}
+                <MapPin className="relative z-10 h-3.5 w-3.5" />
+                <span className="relative z-10">Floors</span>
               </button>
               {mapAdminMode && (
                 <button
                   type="button"
                   onClick={() => setActiveSideTab('manage')}
-                  className={`flex items-center justify-center gap-1.5 py-2 text-xs font-semibold rounded-lg transition-all duration-200 cursor-pointer whitespace-nowrap ${
+                  className={`relative flex items-center justify-center gap-1.5 py-2 text-xs font-semibold rounded-lg transition-colors duration-200 cursor-pointer whitespace-nowrap ${
                     activeSideTab === 'manage'
-                      ? 'bg-white dark:bg-[#24364D] text-[#172554] dark:text-[#38BDF8] shadow-xs'
+                      ? 'text-[#172554] dark:text-[#38BDF8]'
                       : 'text-[#475569] dark:text-slate-400 hover:text-[#172554] dark:hover:text-[#F1F5F9]'
                   }`}
                 >
-                  <Edit3 className="h-3.5 w-3.5" />
-                  <span>Manage</span>
+                  {activeSideTab === 'manage' && (
+                    <motion.span
+                      layoutId="map-side-tab-pill"
+                      transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                      aria-hidden="true"
+                      className="absolute inset-0 rounded-lg bg-white dark:bg-[#24364D] shadow-xs"
+                    />
+                  )}
+                  <Edit3 className="relative z-10 h-3.5 w-3.5" />
+                  <span className="relative z-10">Manage</span>
                 </button>
               )}
             </div>
@@ -748,6 +789,15 @@ export const MapStudio: React.FC = () => {
 
           {/* Scrollable Panel Content */}
           <div className="flex-1 overflow-y-auto p-4 space-y-5">
+            <AnimatePresence mode="wait">
+            <motion.div
+              key={`${activeSideTab}-${activeSideTab === 'details' ? selectedLocation?.id || 'none' : activeSideTab}`}
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -6 }}
+              transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
+              className="space-y-5"
+            >
             {activeSideTab === 'route' ? (
               <>
                 {/* Route Start / Destination Selectors */}
@@ -1241,6 +1291,8 @@ export const MapStudio: React.FC = () => {
                 />
               </div>
             ) : null}
+            </motion.div>
+            </AnimatePresence>
           </div>
         </aside>
 
@@ -1269,8 +1321,16 @@ export const MapStudio: React.FC = () => {
           />
 
           {/* Floating Admin / Placement / Delete Confirmation Banner (Top-Left) */}
+          <AnimatePresence mode="wait">
           {placementMode !== 'none' ? (
-            <div className="absolute top-4 left-4 right-16 sm:right-auto z-[450] flex items-center gap-3 rounded-xl border border-emerald-500 bg-emerald-600 px-3.5 py-2.5 text-xs font-semibold text-white shadow-lg">
+            <motion.div
+              key="placement-banner"
+              initial={{ opacity: 0, y: -10, scale: 0.98 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: -8, scale: 0.98 }}
+              transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
+              className="absolute top-4 left-4 right-16 sm:right-auto z-[450] flex items-center gap-3 rounded-xl border border-emerald-500 bg-emerald-600 px-3.5 py-2.5 text-xs font-semibold text-white shadow-lg"
+            >
               <Crosshair className="h-4 w-4 shrink-0" />
               <span>
                 {placementMode === 'add'
@@ -1290,9 +1350,16 @@ export const MapStudio: React.FC = () => {
               >
                 Cancel
               </button>
-            </div>
+            </motion.div>
           ) : pendingDeleteLocation ? (
-            <div className="absolute top-4 left-4 right-16 sm:right-auto z-[450] flex flex-wrap items-center gap-2.5 rounded-xl border border-red-300 dark:border-red-800/80 bg-white/95 dark:bg-[#1B2B40]/92 midnight-glass px-3.5 py-2.5 text-xs text-[#1E293B] dark:text-[#F1F5F9] shadow-lg">
+            <motion.div
+              key="delete-banner"
+              initial={{ opacity: 0, y: -10, scale: 0.98 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: -8, scale: 0.98 }}
+              transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
+              className="absolute top-4 left-4 right-16 sm:right-auto z-[450] flex flex-wrap items-center gap-2.5 rounded-xl border border-red-300 dark:border-red-800/80 bg-white/95 dark:bg-[#1B2B40]/92 midnight-glass px-3.5 py-2.5 text-xs text-[#1E293B] dark:text-[#F1F5F9] shadow-lg"
+            >
               <Trash2 className="h-4 w-4 text-red-600 dark:text-red-400 shrink-0" />
               <span>
                 Delete <strong>{pendingDeleteLocation.name}</strong>?
@@ -1311,15 +1378,23 @@ export const MapStudio: React.FC = () => {
               >
                 Cancel
               </button>
-            </div>
+            </motion.div>
           ) : mapAdminMode ? (
-            <div className="absolute top-4 left-4 right-16 sm:right-auto z-[450] flex items-center gap-2 rounded-xl border border-blue-300 dark:border-[#38BDF8]/40 bg-white/95 dark:bg-[#1B2B40]/90 midnight-glass px-3.5 py-2 text-xs text-[#1E293B] dark:text-[#F1F5F9] shadow-md">
+            <motion.div
+              key="admin-banner"
+              initial={{ opacity: 0, y: -10, scale: 0.98 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: -8, scale: 0.98 }}
+              transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
+              className="absolute top-4 left-4 right-16 sm:right-auto z-[450] flex items-center gap-2 rounded-xl border border-blue-300 dark:border-[#38BDF8]/40 bg-white/95 dark:bg-[#1B2B40]/90 midnight-glass px-3.5 py-2 text-xs text-[#1E293B] dark:text-[#F1F5F9] shadow-md"
+            >
               <Move className="h-3.5 w-3.5 text-blue-700 dark:text-[#38BDF8] shrink-0" />
               <span>
                 <strong>Admin Mode:</strong> Drag markers to move · Click any marker to edit or delete
               </span>
-            </div>
+            </motion.div>
           ) : null}
+          </AnimatePresence>
 
           {/* Floating Map Controls (Top-Right) */}
           <div className="absolute top-4 right-4 z-[400] flex flex-col gap-2">

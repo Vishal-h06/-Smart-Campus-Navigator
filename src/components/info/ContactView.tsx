@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
 import {
   CheckCircle2,
   Mail,
@@ -151,23 +152,41 @@ export const ContactView: React.FC = () => {
             Help keep AMC Engineering College campus directions accurate and accessible for everyone.
           </p>
 
-          {submitted && (
-            <div className="mb-6 flex items-start gap-3 rounded-xl border border-emerald-300 dark:border-emerald-500/30 bg-emerald-50 dark:bg-emerald-500/10 p-4 text-sm text-emerald-900 dark:text-emerald-300">
-              <CheckCircle2 className="h-5 w-5 shrink-0 mt-0.5" />
-              <div>
-                <div className="font-semibold">Feedback received</div>
-                <p className="mt-0.5 text-xs">
-                  Your report has been saved and is now visible to administrators in the Admin Dashboard.
-                </p>
-              </div>
-            </div>
-          )}
+          <AnimatePresence>
+            {submitted && (
+              <motion.div
+                key="fb-success"
+                initial={{ opacity: 0, y: -8, scale: 0.98 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                exit={{ opacity: 0, y: -6, scale: 0.98 }}
+                transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
+                className="mb-6 flex items-start gap-3 rounded-xl border border-emerald-300 dark:border-emerald-500/30 bg-emerald-50 dark:bg-emerald-500/10 p-4 text-sm text-emerald-900 dark:text-emerald-300"
+              >
+                <CheckCircle2 className="h-5 w-5 shrink-0 mt-0.5" />
+                <div>
+                  <div className="font-semibold">Feedback received</div>
+                  <p className="mt-0.5 text-xs">
+                    Your report has been saved and is now visible to administrators in the Admin Dashboard.
+                  </p>
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
 
-          {error && (
-            <div className="mb-5 rounded-xl border border-red-300 dark:border-rose-500/30 bg-red-50 dark:bg-rose-500/10 p-3 text-xs font-medium text-red-800 dark:text-rose-300">
-              {error}
-            </div>
-          )}
+          <AnimatePresence>
+            {error && (
+              <motion.div
+                key="fb-error"
+                initial={{ opacity: 0, y: -8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -6 }}
+                transition={{ duration: 0.18 }}
+                className="mb-5 rounded-xl border border-red-300 dark:border-rose-500/30 bg-red-50 dark:bg-rose-500/10 p-3 text-xs font-medium text-red-800 dark:text-rose-300"
+              >
+                {error}
+              </motion.div>
+            )}
+          </AnimatePresence>
 
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -265,7 +284,7 @@ export const ContactView: React.FC = () => {
 
             <button
               type="submit"
-              className="inline-flex items-center gap-2 rounded-xl bg-blue-700 hover:bg-blue-800 dark:bg-[#38BDF8] dark:hover:bg-[#56CAF9] px-5 py-2.5 text-sm font-semibold text-white dark:text-[#0B1522] transition-all duration-200 hover:-translate-y-0.5 cursor-pointer"
+              className="btn-sheen inline-flex items-center gap-2 rounded-xl bg-blue-700 hover:bg-blue-800 dark:bg-[#38BDF8] dark:hover:bg-[#56CAF9] px-5 py-2.5 text-sm font-semibold text-white dark:text-[#0B1522] transition-all duration-200 hover:-translate-y-0.5 cursor-pointer"
             >
               <Send className="h-4 w-4" />
               <span>Send Feedback</span>
