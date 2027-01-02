@@ -36,15 +36,6 @@ Smart Campus Navigation System for **AMC Engineering College (AMCEC)**, Bengalur
 | Backend | Express 4 (`server.ts`) with atomic JSON file storage |
 | Client Storage | IndexedDB + `BroadcastChannel` cross-tab sync |
 
-## Visual Showcase
-
-<table>
-  <tr>
-    <td align="center" width="33%"><img src="src/assets/images/hero_amc_campus_1796644156126.jpg" alt="AMC Campus" width="100%"/><br/><sub><strong>AMC Campus View</strong></sub></td>
-    <td align="center" width="33%"><img src="src/assets/images/amc_central_library_1796644155636.jpg" alt="AMC Central Library" width="100%"/><br/><sub><strong>Central Library</strong></sub></td>
-    <td align="center" width="33%"><img src="src/assets/images/amc_engineering_lab_1796644157039.jpg" alt="AMC Engineering Lab" width="100%"/><br/><sub><strong>Engineering Lab</strong></sub></td>
-  </tr>
-</table>
 ---
 
 ## Getting Started
@@ -70,20 +61,7 @@ npm install
 | `APP_URL` | Hosted application URL (used for self-referential links/callbacks). |
 | `PORT` | Optional server port override (defaults to `3000`). |
 
-### Development
 
-```bash
-npm run dev
-```
-
-<table>
-  <tr>
-    <td align="center" width="33%"><img src="src/assets/images/hero_amc_campus_1796644156126.jpg" alt="AMC Campus" width="100%"/><br/><sub><strong>AMC Campus View</strong></sub></td>
-    <td align="center" width="33%"><img src="src/assets/images/amc_central_library_1796644155636.jpg" alt="AMC Central Library" width="100%"/><br/><sub><strong>Central Library</strong></sub></td>
-    <td align="center" width="33%"><img src="src/assets/images/amc_engineering_lab_1796644157039.jpg" alt="AMC Engineering Lab" width="100%"/><br/><sub><strong>Engineering Lab</strong></sub></td>
-  </tr>
-</table>
----
 
 ## Project Structure
 
