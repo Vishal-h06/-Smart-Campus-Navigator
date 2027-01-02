@@ -652,7 +652,7 @@ export const HomeView: React.FC = () => {
                   onClick={() => setActiveSection('map')}
                   className="inline-flex items-center gap-1 text-xs font-semibold text-blue-700 dark:text-[#38BDF8] hover:text-[#172554] dark:hover:text-[#56CAF9] hover:underline whitespace-nowrap shrink-0 cursor-pointer"
                 >
-                  <span>Open Map Studio</span>
+                  <span>Open Campus Map</span>
                   <ArrowRight className="h-3.5 w-3.5" />
                 </button>
               </div>

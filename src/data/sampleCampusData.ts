@@ -1081,12 +1081,12 @@ export const INITIAL_LOCATIONS: CampusLocation[] = [
   },
   {
     "id": "loc-1798908322184",
-    "name": "Girl's Hostel",
+    "name": "Girls' Hostel",
     "shortCode": "GHS",
     "category": "academic",
     "lat": 12.826926,
     "lng": 77.589492,
-    "description": "Girl's Hostel at AMC Engineering College campus.",
+    "description": "Girls' Hostel at AMC Engineering College campus.",
     "hours": "8:00 AM – 6:00 PM (Mon – Sat)",
     "accessible": true,
     "accessibilityNotes": "Ramp access available.",
@@ -1533,7 +1533,7 @@ export const INITIAL_PATH_NODES: PathNode[] = [
     "id": "n-loc-1798908322184",
     "lat": 12.826926,
     "lng": 77.589492,
-    "label": "Girl's Hostel",
+    "label": "Girls' Hostel",
     "locationId": "loc-1798908322184"
   }
 ];
@@ -1714,7 +1714,7 @@ export const INITIAL_PATH_EDGES: PathEdge[] = [
     "id": "e-loc-1798908322184",
     "from": "n-loc-1798908322184",
     "to": "n-boys-hostel",
-    "pathName": "Girl's Hostel Access Path",
+    "pathName": "Girls' Hostel Access Path",
     "accessible": true
   }
 ];
