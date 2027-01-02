@@ -10,16 +10,6 @@ Smart Campus Navigation System for **AMC Engineering College (AMCEC)**, Bengalur
 > **Campus:** 18th K.M., Kalkere, Bannerghatta Main Road, Bengaluru, Karnataka 560083, India  
 > *Affiliated to VTU, Belagavi · Approved by AICTE*
 
-## Visual Showcase
-
-<table>
-  <tr>
-    <td align="center" width="33%"><img src="src/assets/images/hero_amc_campus_1796644156126.jpg" alt="AMC Campus" width="100%"/><br/><sub><strong>AMC Campus View</strong></sub></td>
-    <td align="center" width="33%"><img src="src/assets/images/amc_central_library_1796644155636.jpg" alt="AMC Central Library" width="100%"/><br/><sub><strong>Central Library</strong></sub></td>
-    <td align="center" width="33%"><img src="src/assets/images/amc_engineering_lab_1796644157039.jpg" alt="AMC Engineering Lab" width="100%"/><br/><sub><strong>Engineering Lab</strong></sub></td>
-  </tr>
-</table>
----
 
 ## Features
 
@@ -34,16 +24,7 @@ Smart Campus Navigation System for **AMC Engineering College (AMCEC)**, Bengalur
 
 > **Note:** Default campus pins, room numbers, and pathways are pre-populated with realistic sample data anchored on AMC Engineering College and can be customized anytime in the Admin Dashboard.
 
-## Visual Showcase
 
-<table>
-  <tr>
-    <td align="center" width="33%"><img src="src/assets/images/hero_amc_campus_1796644156126.jpg" alt="AMC Campus" width="100%"/><br/><sub><strong>AMC Campus View</strong></sub></td>
-    <td align="center" width="33%"><img src="src/assets/images/amc_central_library_1796644155636.jpg" alt="AMC Central Library" width="100%"/><br/><sub><strong>Central Library</strong></sub></td>
-    <td align="center" width="33%"><img src="src/assets/images/amc_engineering_lab_1796644157039.jpg" alt="AMC Engineering Lab" width="100%"/><br/><sub><strong>Engineering Lab</strong></sub></td>
-  </tr>
-</table>
----
 
 ## Tech Stack
 
@@ -81,13 +62,6 @@ cd -Smart-Campus-Navigator
 npm install
 ```
 
-### Environment Variables
-
-Copy `.env.example` to `.env` and fill in the values you need:
-
-```bash
-cp .env.example .env
-```
 
 | Variable | Description |
 | --- | --- |
@@ -101,59 +75,6 @@ cp .env.example .env
 ```bash
 npm run dev
 ```
-
-Starts the Express backend and Vite dev middleware on `http://localhost:3000`.
-
-### Production Build
-
-```bash
-npm run build
-NODE_ENV=production npm start
-```
-
-> On Windows PowerShell: `$env:NODE_ENV="production"; npm start`
-
-## Visual Showcase
-
-<table>
-  <tr>
-    <td align="center" width="33%"><img src="src/assets/images/hero_amc_campus_1796644156126.jpg" alt="AMC Campus" width="100%"/><br/><sub><strong>AMC Campus View</strong></sub></td>
-    <td align="center" width="33%"><img src="src/assets/images/amc_central_library_1796644155636.jpg" alt="AMC Central Library" width="100%"/><br/><sub><strong>Central Library</strong></sub></td>
-    <td align="center" width="33%"><img src="src/assets/images/amc_engineering_lab_1796644157039.jpg" alt="AMC Engineering Lab" width="100%"/><br/><sub><strong>Engineering Lab</strong></sub></td>
-  </tr>
-</table>
----
-
-## Available Scripts
-
-| Command | Description |
-| --- | --- |
-| `npm run dev` | Run `tsx server.ts` (Express API + Vite middleware) |
-| `npm run build` | Build frontend assets to `dist/` (copies unbundled `src/assets`) |
-| `npm start` | Run `node server.ts` serving `dist/` and `/api/campus-state` |
-| `npm run preview` | Preview the built frontend with Vite |
-| `npm run lint` | Type-check with `tsc --noEmit` |
-| `npm run clean` | Remove `dist` and `server.js` |
-
-## Visual Showcase
-
-<table>
-  <tr>
-    <td align="center" width="33%"><img src="src/assets/images/hero_amc_campus_1796644156126.jpg" alt="AMC Campus" width="100%"/><br/><sub><strong>AMC Campus View</strong></sub></td>
-    <td align="center" width="33%"><img src="src/assets/images/amc_central_library_1796644155636.jpg" alt="AMC Central Library" width="100%"/><br/><sub><strong>Central Library</strong></sub></td>
-    <td align="center" width="33%"><img src="src/assets/images/amc_engineering_lab_1796644157039.jpg" alt="AMC Engineering Lab" width="100%"/><br/><sub><strong>Engineering Lab</strong></sub></td>
-  </tr>
-</table>
----
-
-## API Endpoints
-
-| Method | Endpoint | Description |
-| --- | --- | --- |
-| `GET` | `/api/campus-state` | Returns the persisted campus state envelope (`exists`, `updatedAt`, `state`). |
-| `PUT` | `/api/campus-state` | Validates, sanitizes, and atomically writes campus state to `data/campus-state.json`. Requires same-origin request and header `X-Requested-With: campus-nav`. |
-
-## Visual Showcase
 
 <table>
   <tr>
@@ -193,16 +114,7 @@ NODE_ENV=production npm start
 └── .env.example                       # Environment variable template
 ```
 
-## Visual Showcase
 
-<table>
-  <tr>
-    <td align="center" width="33%"><img src="src/assets/images/hero_amc_campus_1796644156126.jpg" alt="AMC Campus" width="100%"/><br/><sub><strong>AMC Campus View</strong></sub></td>
-    <td align="center" width="33%"><img src="src/assets/images/amc_central_library_1796644155636.jpg" alt="AMC Central Library" width="100%"/><br/><sub><strong>Central Library</strong></sub></td>
-    <td align="center" width="33%"><img src="src/assets/images/amc_engineering_lab_1796644157039.jpg" alt="AMC Engineering Lab" width="100%"/><br/><sub><strong>Engineering Lab</strong></sub></td>
-  </tr>
-</table>
----
 
 ## License
 
