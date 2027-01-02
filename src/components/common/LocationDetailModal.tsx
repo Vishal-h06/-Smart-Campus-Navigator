@@ -1,4 +1,5 @@
 import React from 'react';
+import { AnimatePresence, motion } from 'motion/react';
 import { Accessibility, Clock, MapPin, Navigation, X } from 'lucide-react';
 import { CampusLocation } from '../../types/campus';
 import { CATEGORY_META } from '../../utils/categoryMeta';
@@ -20,22 +21,32 @@ export const LocationDetailModal: React.FC<LocationDetailModalProps> = ({
   onClose,
   onNavigateHere,
 }) => {
-  if (!location) return null;
-
-  const meta = CATEGORY_META[location.category];
+  const meta = location ? CATEGORY_META[location.category] : null;
 
   return (
-    <div
-      className="fixed inset-0 z-[700] flex items-center justify-center bg-[#070E18]/75 p-4 backdrop-blur-sm"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="location-modal-title"
-      onClick={onClose}
-    >
-      <div
-        className="w-full max-w-2xl max-h-[88vh] flex flex-col rounded-2xl border border-slate-300 dark:border-[#304158] bg-white dark:bg-[#1B2B40] midnight-glass shadow-2xl overflow-hidden"
-        onClick={(e) => e.stopPropagation()}
-      >
+    <AnimatePresence>
+      {location && meta && (
+        <motion.div
+          key="location-modal-backdrop"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.2 }}
+          className="fixed inset-0 z-[700] flex items-center justify-center bg-[#070E18]/75 p-4 backdrop-blur-sm"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="location-modal-title"
+          onClick={onClose}
+        >
+          <motion.div
+            key={location.id}
+            initial={{ opacity: 0, scale: 0.94, y: 16 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.96, y: 10 }}
+            transition={{ duration: 0.26, ease: [0.16, 1, 0.3, 1] }}
+            className="w-full max-w-2xl max-h-[88vh] flex flex-col rounded-2xl border border-slate-300 dark:border-[#304158] bg-white dark:bg-[#1B2B40] midnight-glass shadow-2xl overflow-hidden"
+            onClick={(e) => e.stopPropagation()}
+          >
         {/* Header */}
         <div className="flex items-start justify-between gap-4 border-b border-slate-200 dark:border-[#304158] px-6 py-4">
           <div className="flex items-center gap-3.5 min-w-0">
@@ -155,7 +166,9 @@ export const LocationDetailModal: React.FC<LocationDetailModalProps> = ({
             <span>Navigate Here</span>
           </button>
         </div>
-      </div>
-    </div>
+          </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>
   );
 };

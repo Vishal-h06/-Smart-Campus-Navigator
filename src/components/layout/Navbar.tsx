@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { AnimatePresence, motion, useScroll, useSpring } from 'motion/react';
 import {
   Building2,
   Compass,
@@ -44,14 +45,37 @@ export const Navbar: React.FC = () => {
   } = useCampus();
   const [logoError, setLogoError] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
+  const [hideMobileNav, setHideMobileNav] = useState(false);
   const [canScrollLeft, setCanScrollLeft] = useState(false);
   const [canScrollRight, setCanScrollRight] = useState(false);
+  const lastScrollYRef = useRef(0);
   const mobileScrollRef = useRef<HTMLDivElement | null>(null);
   const mobileItemRefs = useRef<Partial<Record<AppSection, HTMLButtonElement | null>>>({});
+  const { scrollYProgress } = useScroll();
+  const smoothProgress = useSpring(scrollYProgress, {
+    stiffness: 280,
+    damping: 32,
+    restDelta: 0.001,
+  });
 
   useEffect(() => {
+    lastScrollYRef.current = window.scrollY;
+
     const onScroll = () => {
-      setIsScrolled(window.scrollY > 10);
+      const currentY = Math.max(0, window.scrollY);
+      setIsScrolled(currentY > 10);
+
+      const delta = currentY - lastScrollYRef.current;
+      if (currentY <= 60) {
+        setHideMobileNav(false);
+        lastScrollYRef.current = currentY;
+      } else if (delta > 8) {
+        setHideMobileNav(true);
+        lastScrollYRef.current = currentY;
+      } else if (delta < -6) {
+        setHideMobileNav(false);
+        lastScrollYRef.current = currentY;
+      }
     };
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
@@ -96,21 +120,29 @@ export const Navbar: React.FC = () => {
 
   const handleNav = (section: AppSection) => {
     setActiveSection(section);
+    setHideMobileNav(false);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const isAdminActive = activeSection === 'admin';
 
   return (
-    <header
-      className={`sticky top-0 z-[500] w-full max-w-full overflow-x-clip border-b border-slate-200/80 dark:border-[#304158]/80 navbar-glass transition-all duration-200 ${
-        isScrolled ? 'navbar-glass-scrolled' : ''
-      }`}
-    >
+    <>
+      <header
+        className={`sticky top-0 z-[500] w-full max-w-full overflow-x-clip border-b border-slate-200/80 dark:border-[#304158]/80 navbar-glass transition-all duration-200 ${
+          isScrolled ? 'navbar-glass-scrolled' : ''
+        }`}
+      >
       {/* Subtle top cyan-to-indigo accent hairline */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-x-0 top-0 h-[1px] bg-gradient-to-r from-transparent via-sky-500/45 to-transparent dark:via-[#38BDF8]/55"
+      />
+      {/* Scroll progress indicator hairline */}
+      <motion.div
+        aria-hidden="true"
+        style={{ scaleX: smoothProgress, transformOrigin: '0% 50%' }}
+        className="pointer-events-none absolute inset-x-0 bottom-0 h-[2px] bg-gradient-to-r from-[#0284C7] via-[#38BDF8] to-[#6366F1] opacity-85"
       />
 
       <div className="mx-auto w-full max-w-[1440px] px-3 sm:px-6 lg:px-8">
@@ -162,21 +194,29 @@ export const Navbar: React.FC = () => {
                     type="button"
                     onClick={() => handleNav(item.id)}
                     aria-current={isActive ? 'page' : undefined}
-                    className={`group relative inline-flex items-center gap-1.5 rounded-full px-2.5 2xl:px-3.5 py-1.5 text-[13px] transition-all duration-200 whitespace-nowrap shrink-0 cursor-pointer ${
+                    className={`group relative inline-flex items-center gap-1.5 rounded-full px-2.5 2xl:px-3.5 py-1.5 text-[13px] transition-colors duration-200 whitespace-nowrap shrink-0 cursor-pointer ${
                       isActive
-                        ? 'nav-active-pill-enter bg-gradient-to-r from-[#0284C7] via-[#0EA5E9] to-[#2563EB] dark:from-[#0EA5E9] dark:via-[#38BDF8] dark:to-[#6366F1] text-white dark:text-[#07111F] font-semibold shadow-[0_4px_18px_-3px_rgba(14,165,233,0.55)] dark:shadow-[0_0_22px_-3px_rgba(56,189,248,0.55)]'
+                        ? 'text-white dark:text-[#07111F] font-semibold'
                         : 'text-[#1E293B] dark:text-slate-300 font-medium hover:text-[#0369A1] dark:hover:text-[#F1F5F9] hover:bg-white/85 dark:hover:bg-[#24364D]/80'
                     }`}
                   >
+                    {isActive && (
+                      <motion.span
+                        layoutId="desktop-nav-active-pill"
+                        transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                        aria-hidden="true"
+                        className="absolute inset-0 rounded-full bg-gradient-to-r from-[#0284C7] via-[#0EA5E9] to-[#2563EB] dark:from-[#0EA5E9] dark:via-[#38BDF8] dark:to-[#6366F1] shadow-[0_4px_18px_-3px_rgba(14,165,233,0.55)] dark:shadow-[0_0_22px_-3px_rgba(56,189,248,0.55)]"
+                      />
+                    )}
                     <Icon
                       aria-hidden={true}
-                      className={`h-3.5 w-3.5 shrink-0 transition-transform duration-200 ${
+                      className={`relative z-10 h-3.5 w-3.5 shrink-0 transition-transform duration-200 ${
                         isActive
                           ? 'text-white dark:text-[#07111F] scale-105'
                           : 'text-[#64748B] dark:text-slate-400 group-hover:text-[#0284C7] dark:group-hover:text-[#38BDF8] group-hover:scale-105'
                       }`}
                     />
-                    <span>{item.label}</span>
+                    <span className="relative z-10">{item.label}</span>
 
                     {/* Animated luminous active indicator line */}
                     <span
@@ -200,24 +240,44 @@ export const Navbar: React.FC = () => {
               title={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
               className="group relative flex h-9 w-9 sm:h-10 sm:w-10 items-center justify-center rounded-full border border-slate-300/90 dark:border-[#304158] bg-white/90 dark:bg-[#1B2B40]/85 text-[#172554] dark:text-slate-200 shadow-xs hover:border-sky-500/70 dark:hover:border-[#38BDF8]/65 hover:bg-sky-50/80 dark:hover:bg-[#24364D] hover:text-[#0284C7] dark:hover:text-[#38BDF8] hover:shadow-[0_0_16px_-4px_rgba(56,189,248,0.45)] transition-all duration-200 cursor-pointer shrink-0"
             >
-              {theme === 'dark' ? (
-                <Sun
-                  aria-hidden={true}
-                  className="h-[17px] w-[17px] sm:h-[18px] sm:w-[18px] transition-transform duration-200 group-hover:rotate-45 group-hover:scale-105"
-                />
-              ) : (
-                <Moon
-                  aria-hidden={true}
-                  className="h-[17px] w-[17px] sm:h-[18px] sm:w-[18px] transition-transform duration-200 group-hover:-rotate-12 group-hover:scale-105"
-                />
-              )}
+              <AnimatePresence mode="wait" initial={false}>
+                {theme === 'dark' ? (
+                  <motion.span
+                    key="sun"
+                    initial={{ opacity: 0, rotate: -90, scale: 0.6 }}
+                    animate={{ opacity: 1, rotate: 0, scale: 1 }}
+                    exit={{ opacity: 0, rotate: 90, scale: 0.6 }}
+                    transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
+                    className="flex items-center justify-center"
+                  >
+                    <Sun
+                      aria-hidden={true}
+                      className="h-[17px] w-[17px] sm:h-[18px] sm:w-[18px]"
+                    />
+                  </motion.span>
+                ) : (
+                  <motion.span
+                    key="moon"
+                    initial={{ opacity: 0, rotate: 90, scale: 0.6 }}
+                    animate={{ opacity: 1, rotate: 0, scale: 1 }}
+                    exit={{ opacity: 0, rotate: -90, scale: 0.6 }}
+                    transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
+                    className="flex items-center justify-center"
+                  >
+                    <Moon
+                      aria-hidden={true}
+                      className="h-[17px] w-[17px] sm:h-[18px] sm:w-[18px]"
+                    />
+                  </motion.span>
+                )}
+              </AnimatePresence>
             </button>
 
             <button
               type="button"
               onClick={() => handleNav('admin')}
               aria-current={isAdminActive ? 'page' : undefined}
-              className={`group inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 sm:px-4 sm:py-2 text-xs font-semibold tracking-[0.01em] whitespace-nowrap shrink-0 cursor-pointer transition-all duration-200 ${
+              className={`btn-sheen group inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 sm:px-4 sm:py-2 text-xs font-semibold tracking-[0.01em] whitespace-nowrap shrink-0 cursor-pointer transition-all duration-200 ${
                 isAdminActive
                   ? 'bg-gradient-to-r from-[#0369A1] via-[#0284C7] to-[#4338CA] dark:from-[#38BDF8] dark:via-[#60A5FA] dark:to-[#818CF8] text-white dark:text-[#07111F] ring-2 ring-sky-400/50 dark:ring-[#38BDF8]/55 shadow-[0_6px_22px_-4px_rgba(14,165,233,0.65)]'
                   : 'bg-gradient-to-r from-[#0284C7] via-[#0EA5E9] to-[#2563EB] dark:from-[#06B6D4] dark:via-[#38BDF8] dark:to-[#2563EB] text-white dark:text-[#07111F] shadow-[0_4px_18px_-4px_rgba(14,165,233,0.55)] hover:shadow-[0_8px_24px_-4px_rgba(56,189,248,0.68)] hover:-translate-y-[1px] active:translate-y-0'
@@ -242,63 +302,84 @@ export const Navbar: React.FC = () => {
           </div>
         </div>
 
-        {/* Mobile & Tablet: Single-Row Horizontally Scrollable Pill-Shaped Menu */}
-        <div className="xl:hidden w-full max-w-full pb-2.5 pt-0.5">
-          <nav aria-label="Mobile Navigation" className="flex w-full max-w-full min-w-0 justify-center">
-            <div className="relative w-fit max-w-full rounded-full border border-slate-200/90 dark:border-[#304158]/95 mobile-nav-pill-shell overflow-hidden">
-              {/* Subtle edge fade indicators when horizontally scrollable */}
-              <div
-                aria-hidden="true"
-                className={`pointer-events-none absolute inset-y-0 left-0 z-10 w-6 rounded-l-full bg-gradient-to-r from-slate-100/95 via-slate-100/60 to-transparent dark:from-[#0E1A2B]/95 dark:via-[#0E1A2B]/65 transition-opacity duration-200 ${
-                  canScrollLeft ? 'opacity-100' : 'opacity-0'
-                }`}
-              />
-              <div
-                aria-hidden="true"
-                className={`pointer-events-none absolute inset-y-0 right-0 z-10 w-6 rounded-r-full bg-gradient-to-l from-slate-100/95 via-slate-100/60 to-transparent dark:from-[#0E1A2B]/95 dark:via-[#0E1A2B]/65 transition-opacity duration-200 ${
-                  canScrollRight ? 'opacity-100' : 'opacity-0'
-                }`}
-              />
-
-              <div
-                ref={mobileScrollRef}
-                className="nav-pill-scroll flex max-w-full flex-nowrap items-center gap-1 overflow-x-auto px-1.5 py-1.5"
-              >
-                {NAV_ITEMS.map((item) => {
-                  const Icon = item.icon;
-                  const isActive = activeSection === item.id;
-                  return (
-                    <button
-                      key={item.id}
-                      ref={(el) => {
-                        mobileItemRefs.current[item.id] = el;
-                      }}
-                      type="button"
-                      onClick={() => handleNav(item.id)}
-                      aria-current={isActive ? 'page' : undefined}
-                      className={`group relative inline-flex min-h-[36px] items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[13px] leading-none transition-all duration-200 whitespace-nowrap shrink-0 cursor-pointer ${
-                        isActive
-                          ? 'nav-active-pill-enter bg-gradient-to-r from-[#0284C7] via-[#0EA5E9] to-[#2563EB] dark:from-[#0EA5E9] dark:via-[#38BDF8] dark:to-[#6366F1] text-white dark:text-[#07111F] font-semibold shadow-[0_4px_18px_-2px_rgba(14,165,233,0.62)] dark:shadow-[0_0_20px_-2px_rgba(56,189,248,0.65)]'
-                          : 'text-[#1E293B] dark:text-slate-300 font-medium hover:text-[#0369A1] dark:hover:text-[#F1F5F9] hover:bg-white/85 dark:hover:bg-[#24364D]/80 active:scale-[0.97]'
-                      }`}
-                    >
-                      <Icon
-                        aria-hidden={true}
-                        className={`h-3.5 w-3.5 shrink-0 transition-transform duration-200 ${
-                          isActive
-                            ? 'text-white dark:text-[#07111F] scale-105'
-                            : 'text-[#64748B] dark:text-slate-400 group-hover:text-[#0284C7] dark:group-hover:text-[#38BDF8]'
-                        }`}
-                      />
-                      <span className="leading-none">{item.label}</span>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-          </nav>
-        </div>
       </div>
-    </header>
+      </header>
+
+      {/* Mobile & Tablet: Fixed Bottom Horizontally Scrollable Pill-Shaped Menu */}
+      <nav
+        aria-label="Mobile Navigation"
+        aria-hidden={hideMobileNav}
+        className={`pointer-events-none fixed inset-x-0 bottom-0 z-[500] xl:hidden px-3 pt-1 pb-[max(0.75rem,env(safe-area-inset-bottom))] transition-all duration-300 ease-out will-change-transform ${
+          hideMobileNav ? 'translate-y-[calc(100%+1.5rem)] opacity-0' : 'translate-y-0 opacity-100'
+        }`}
+      >
+        <div className="mx-auto flex w-full max-w-[1440px] justify-center">
+          <div
+            className={`relative w-fit max-w-full rounded-full border border-slate-200/90 dark:border-[#304158]/95 mobile-nav-pill-shell shadow-[0_12px_36px_-8px_rgba(15,23,42,0.28)] dark:shadow-[0_14px_40px_-6px_rgba(2,8,20,0.88)] overflow-hidden ${
+              hideMobileNav ? 'pointer-events-none' : 'pointer-events-auto'
+            }`}
+          >
+            {/* Subtle edge fade indicators when horizontally scrollable */}
+            <div
+              aria-hidden="true"
+              className={`pointer-events-none absolute inset-y-0 left-0 z-10 w-6 rounded-l-full bg-gradient-to-r from-slate-100/95 via-slate-100/60 to-transparent dark:from-[#0E1A2B]/95 dark:via-[#0E1A2B]/65 transition-opacity duration-200 ${
+                canScrollLeft ? 'opacity-100' : 'opacity-0'
+              }`}
+            />
+            <div
+              aria-hidden="true"
+              className={`pointer-events-none absolute inset-y-0 right-0 z-10 w-6 rounded-r-full bg-gradient-to-l from-slate-100/95 via-slate-100/60 to-transparent dark:from-[#0E1A2B]/95 dark:via-[#0E1A2B]/65 transition-opacity duration-200 ${
+                canScrollRight ? 'opacity-100' : 'opacity-0'
+              }`}
+            />
+
+            <div
+              ref={mobileScrollRef}
+              className="nav-pill-scroll flex max-w-full flex-nowrap items-center gap-1 overflow-x-auto px-1.5 py-1.5"
+            >
+              {NAV_ITEMS.map((item) => {
+                const Icon = item.icon;
+                const isActive = activeSection === item.id;
+                return (
+                  <button
+                    key={item.id}
+                    ref={(el) => {
+                      mobileItemRefs.current[item.id] = el;
+                    }}
+                    type="button"
+                    tabIndex={hideMobileNav ? -1 : 0}
+                    onClick={() => handleNav(item.id)}
+                    aria-current={isActive ? 'page' : undefined}
+                    className={`group relative inline-flex min-h-[38px] items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[13px] leading-none transition-colors duration-200 whitespace-nowrap shrink-0 cursor-pointer ${
+                      isActive
+                        ? 'text-white dark:text-[#07111F] font-semibold'
+                        : 'text-[#1E293B] dark:text-slate-300 font-medium hover:text-[#0369A1] dark:hover:text-[#F1F5F9] hover:bg-white/85 dark:hover:bg-[#24364D]/80 active:scale-[0.97]'
+                    }`}
+                  >
+                    {isActive && (
+                      <motion.span
+                        layoutId="mobile-nav-active-pill"
+                        transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                        aria-hidden="true"
+                        className="absolute inset-0 rounded-full bg-gradient-to-r from-[#0284C7] via-[#0EA5E9] to-[#2563EB] dark:from-[#0EA5E9] dark:via-[#38BDF8] dark:to-[#6366F1] shadow-[0_4px_18px_-2px_rgba(14,165,233,0.62)] dark:shadow-[0_0_20px_-2px_rgba(56,189,248,0.65)]"
+                      />
+                    )}
+                    <Icon
+                      aria-hidden={true}
+                      className={`relative z-10 h-3.5 w-3.5 shrink-0 transition-transform duration-200 ${
+                        isActive
+                          ? 'text-white dark:text-[#07111F] scale-105'
+                          : 'text-[#64748B] dark:text-slate-400 group-hover:text-[#0284C7] dark:group-hover:text-[#38BDF8]'
+                      }`}
+                    />
+                    <span className="relative z-10 leading-none">{item.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      </nav>
+    </>
   );
 };

@@ -542,7 +542,7 @@ export const MapStudio: React.FC = () => {
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-[#172554] dark:text-[#F1F5F9]">
-              Interactive Campus Map Studio
+              Campus Map
             </h1>
             <p className="mt-1 text-sm text-[#475569] dark:text-slate-400">
               {campusInfo.collegeName} · {campusInfo.address}

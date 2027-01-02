@@ -1,4 +1,5 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { AnimatePresence, motion, useScroll, useTransform } from 'motion/react';
 import {
   Accessibility,
   ArrowRight,
@@ -27,6 +28,41 @@ import { CATEGORY_META } from '../../utils/categoryMeta';
 import { LocationAvatar } from '../common/LocationAvatar';
 import { LocationDetailModal } from '../common/LocationDetailModal';
 
+const EASE_OUT = [0.16, 1, 0.3, 1] as const;
+
+const AnimatedCounter: React.FC<{ value: number; suffix?: string }> = ({ value, suffix = '' }) => {
+  const [display, setDisplay] = useState(value);
+
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      setDisplay(value);
+      return;
+    }
+    let rafId = 0;
+    const duration = 750;
+    const startTime = performance.now();
+    const tick = (now: number) => {
+      const elapsed = now - startTime;
+      const progress = Math.min(elapsed / duration, 1);
+      const eased = 1 - Math.pow(1 - progress, 3);
+      setDisplay(Math.round(eased * value));
+      if (progress < 1) {
+        rafId = window.requestAnimationFrame(tick);
+      }
+    };
+    setDisplay(0);
+    rafId = window.requestAnimationFrame(tick);
+    return () => window.cancelAnimationFrame(rafId);
+  }, [value]);
+
+  return (
+    <>
+      {display}
+      {suffix}
+    </>
+  );
+};
+
 export const HomeView: React.FC = () => {
   const {
     campusInfo,
@@ -50,6 +86,12 @@ export const HomeView: React.FC = () => {
     room?: string;
     floor?: string;
   } | null>(null);
+  const heroSectionRef = useRef<HTMLElement | null>(null);
+  const { scrollYProgress: heroScrollProgress } = useScroll({
+    target: heroSectionRef,
+    offset: ['start start', 'end start'],
+  });
+  const heroParallaxY = useTransform(heroScrollProgress, [0, 1], ['0%', '8%']);
 
   const searchResults = useMemo(() => searchCampus(query), [query, searchCampus]);
 
@@ -133,25 +175,48 @@ export const HomeView: React.FC = () => {
   return (
     <div className="space-y-16">
       {/* Hero Section */}
-      <section className="relative border-b border-slate-200 dark:border-[#304158] bg-white/85 dark:bg-transparent">
+      <section
+        ref={heroSectionRef}
+        className="relative border-b border-slate-200 dark:border-[#304158] bg-white/85 dark:bg-transparent overflow-x-clip"
+      >
         <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-8 py-10 lg:py-14">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
             {/* Hero Left: Heading, Subtitle, Live Search & Primary CTA */}
             <div className="lg:col-span-5 flex flex-col justify-center space-y-6">
               <div className="space-y-3.5">
-                <p className="text-xs font-semibold tracking-wide text-blue-700 dark:text-[#38BDF8]">
+                <motion.p
+                  initial={{ opacity: 0, y: 14 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.42, ease: EASE_OUT }}
+                  className="text-xs font-semibold tracking-wide text-blue-700 dark:text-[#38BDF8]"
+                >
                   {campusInfo.collegeName} · Bannerghatta Main Road, Bengaluru
-                </p>
-                <h1 className="font-display text-4xl sm:text-5xl font-extrabold tracking-tight text-[#172554] dark:text-[#F1F5F9] leading-[1.08]">
+                </motion.p>
+                <motion.h1
+                  initial={{ opacity: 0, y: 18 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.48, delay: 0.06, ease: EASE_OUT }}
+                  className="font-display text-4xl sm:text-5xl font-extrabold tracking-tight text-[#172554] dark:text-[#F1F5F9] leading-[1.08]"
+                >
                   Explore Your Campus Smarter
-                </h1>
-                <p className="max-w-xl text-base sm:text-lg text-[#334155] dark:text-slate-300 leading-relaxed">
+                </motion.h1>
+                <motion.p
+                  initial={{ opacity: 0, y: 16 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.48, delay: 0.12, ease: EASE_OUT }}
+                  className="max-w-xl text-base sm:text-lg text-[#334155] dark:text-slate-300 leading-relaxed"
+                >
                   Find your destination easily with smart campus navigation. Search classrooms, laboratories, departments, and step-free walking routes in seconds.
-                </p>
+                </motion.p>
               </div>
 
               {/* Prominent Live Campus Search Bar */}
-              <div className="relative max-w-xl">
+              <motion.div
+                initial={{ opacity: 0, y: 16 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.48, delay: 0.18, ease: EASE_OUT }}
+                className="relative max-w-xl"
+              >
                 <div className="relative flex items-center">
                   <Search className="h-5 w-5 text-[#64748B] dark:text-slate-400 absolute left-4 pointer-events-none" />
                   <input
@@ -167,16 +232,23 @@ export const HomeView: React.FC = () => {
                       type="button"
                       onClick={() => setQuery('')}
                       aria-label="Clear search query"
-                      className="absolute right-3.5 text-[#64748B] hover:text-[#172554] dark:text-slate-400 dark:hover:text-[#F1F5F9] cursor-pointer"
+                      className="absolute right-3.5 text-[#64748B] hover:text-[#172554] dark:text-slate-400 dark:hover:text-[#F1F5F9] cursor-pointer transition-transform hover:scale-110"
                     >
                       <X className="h-4 w-4" />
                     </button>
                   )}
                 </div>
 
-                {/* Dynamic Search Dropdown (Glass Panel) */}
-                {query.trim().length > 0 && (
-                  <div className="absolute left-0 right-0 top-full mt-2 z-40 rounded-xl border border-slate-300 dark:border-[#304158] midnight-glass shadow-2xl overflow-hidden">
+                {/* Dynamic Search Dropdown (Animated Glass Panel) */}
+                <AnimatePresence>
+                  {query.trim().length > 0 && (
+                    <motion.div
+                      initial={{ opacity: 0, y: 8, scale: 0.98 }}
+                      animate={{ opacity: 1, y: 0, scale: 1 }}
+                      exit={{ opacity: 0, y: 6, scale: 0.98 }}
+                      transition={{ duration: 0.18, ease: EASE_OUT }}
+                      className="absolute left-0 right-0 top-full mt-2 z-40 rounded-xl border border-slate-300 dark:border-[#304158] midnight-glass shadow-2xl overflow-hidden"
+                    >
                     {searchResults.length === 0 ? (
                       <div className="p-4 text-sm text-[#475569] dark:text-slate-400">
                         No locations, classrooms, or labs matched &ldquo;{query}&rdquo;. Try searching &ldquo;CS-104&rdquo;, &ldquo;Library&rdquo;, &ldquo;Canteen&rdquo;, or &ldquo;Mechanical&rdquo;.
@@ -233,41 +305,59 @@ export const HomeView: React.FC = () => {
                         })}
                       </ul>
                     )}
-                  </div>
-                )}
-              </div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </motion.div>
 
               {/* Primary CTA & Secondary Map Link */}
-              <div className="flex flex-wrap items-center gap-3 pt-1">
-                <button
+              <motion.div
+                initial={{ opacity: 0, y: 16 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.48, delay: 0.24, ease: EASE_OUT }}
+                className="flex flex-wrap items-center gap-3 pt-1"
+              >
+                <motion.button
+                  whileTap={{ scale: 0.97 }}
                   type="button"
                   onClick={() => setActiveSection('map')}
-                  className="inline-flex items-center gap-2 rounded-xl bg-blue-700 hover:bg-blue-800 dark:bg-[#38BDF8] dark:hover:bg-[#56CAF9] px-5 py-3 text-sm font-semibold text-white dark:text-[#0B1522] shadow-sm transition-all duration-200 hover:-translate-y-0.5 cursor-pointer whitespace-nowrap"
+                  className="btn-sheen inline-flex items-center gap-2 rounded-xl bg-blue-700 hover:bg-blue-800 dark:bg-[#38BDF8] dark:hover:bg-[#56CAF9] px-5 py-3 text-sm font-semibold text-white dark:text-[#0B1522] shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_10px_24px_-6px_rgba(29,78,216,0.45)] dark:hover:shadow-[0_10px_26px_-6px_rgba(56,189,248,0.5)] cursor-pointer whitespace-nowrap"
                 >
                   <MapPin className="h-4 w-4" />
                   <span>Open Interactive Campus Map</span>
-                </button>
-                <button
+                </motion.button>
+                <motion.button
+                  whileTap={{ scale: 0.97 }}
                   type="button"
                   onClick={() => openOnMap('loc-library', { startRouting: true, accessibleOnly: true })}
                   className="inline-flex items-center gap-2 rounded-xl border border-slate-300 dark:border-[#304158] bg-white dark:bg-[#1B2B40] hover:bg-slate-100 hover:border-blue-400 dark:hover:bg-[#24364D] dark:hover:border-[#38BDF8]/50 px-4 py-3 text-sm font-semibold text-[#172554] dark:text-[#F1F5F9] transition-all duration-200 hover:-translate-y-0.5 cursor-pointer whitespace-nowrap"
                 >
                   <Accessibility className="h-4 w-4 text-blue-700 dark:text-[#818CF8]" />
                   <span>Try Accessible Routing</span>
-                </button>
-              </div>
+                </motion.button>
+              </motion.div>
             </div>
 
-            {/* Hero Right: Prominent Architectural Campus Media Frame */}
-            <div className="group lg:col-span-7 relative w-full mx-auto rounded-2xl overflow-hidden border border-slate-300 dark:border-[#304158] bg-[#101C2C] min-h-[325px] sm:min-h-[375px] lg:min-h-[440px] xl:min-h-[455px] shadow-lg">
+            {/* Hero Right: Prominent Architectural Campus Media Frame with Parallax */}
+            <motion.div
+              initial={{ opacity: 0, scale: 0.97, y: 18 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              transition={{ duration: 0.56, delay: 0.12, ease: EASE_OUT }}
+              className="group lg:col-span-7 relative w-full mx-auto rounded-2xl overflow-hidden border border-slate-300 dark:border-[#304158] bg-[#101C2C] min-h-[325px] sm:min-h-[375px] lg:min-h-[440px] xl:min-h-[455px] shadow-lg transition-shadow duration-300 hover:shadow-[0_22px_50px_-14px_rgba(14,165,233,0.28)] dark:hover:shadow-[0_24px_56px_-14px_rgba(56,189,248,0.22)]"
+            >
               {!heroImgFailed ? (
-                <img
-                  src={CAMPUS_IMAGES.hero}
-                  alt="AMC Engineering College main campus building with iconic central dome, green lawn, and Buddha statue"
-                  referrerPolicy="no-referrer"
-                  onError={() => setHeroImgFailed(true)}
-                  className="absolute inset-0 h-full w-full object-cover object-[44%_45%] transition-transform duration-500 ease-out group-hover:scale-[1.03]"
-                />
+                <motion.div
+                  style={{ y: heroParallaxY }}
+                  className="absolute -inset-y-4 inset-x-0"
+                >
+                  <img
+                    src={CAMPUS_IMAGES.hero}
+                    alt="AMC Engineering College main campus building with iconic central dome, green lawn, and Buddha statue"
+                    referrerPolicy="no-referrer"
+                    onError={() => setHeroImgFailed(true)}
+                    className="hero-photo-motion h-full w-full object-cover object-[44%_45%] transition-transform duration-500 ease-out group-hover:scale-[1.04]"
+                  />
+                </motion.div>
               ) : (
                 <div className="absolute inset-0 flex flex-col items-center justify-center bg-gradient-to-br from-[#1B2B40] via-[#101C2C] to-[#0B1522] p-8 text-[#F1F5F9]">
                   <Building2 className="h-12 w-12 text-[#38BDF8] mb-3" />
@@ -284,23 +374,30 @@ export const HomeView: React.FC = () => {
                     Live OpenStreetMap + Road-Based Campus Walking Network
                   </p>
                 </div>
-                <button
+                <motion.button
+                  whileHover={{ scale: 1.03 }}
+                  whileTap={{ scale: 0.96 }}
                   type="button"
                   onClick={() => setActiveSection('map')}
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-white hover:bg-slate-100 dark:bg-[#38BDF8] dark:hover:bg-[#56CAF9] text-[#172554] dark:text-[#0B1522] px-3.5 py-2 text-xs font-semibold transition-all duration-200 whitespace-nowrap shrink-0 cursor-pointer shadow-xs"
+                  className="btn-sheen inline-flex items-center gap-1.5 rounded-lg bg-white hover:bg-slate-100 dark:bg-[#38BDF8] dark:hover:bg-[#56CAF9] text-[#172554] dark:text-[#0B1522] px-3.5 py-2 text-xs font-semibold transition-all duration-200 whitespace-nowrap shrink-0 cursor-pointer shadow-xs"
                 >
                   <span>Launch Map</span>
-                  <ArrowRight className="h-3.5 w-3.5" />
-                </button>
+                  <ArrowRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5" />
+                </motion.button>
               </div>
-            </div>
+            </motion.div>
           </div>
 
-          {/* Grounded Campus Metrics Row (Full Width Below Hero Split) */}
-          <div className="mt-10 grid grid-cols-2 lg:grid-cols-4 gap-4 border-t border-slate-200 dark:border-[#304158] pt-8">
+          {/* Grounded Campus Metrics Row (Animated Count-Up Below Hero Split) */}
+          <motion.div
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.48, delay: 0.3, ease: EASE_OUT }}
+            className="mt-10 grid grid-cols-2 lg:grid-cols-4 gap-4 border-t border-slate-200 dark:border-[#304158] pt-8"
+          >
             <div>
               <div className="font-mono text-2xl font-bold tabular-nums text-[#172554] dark:text-[#F1F5F9]">
-                {locations.length}
+                <AnimatedCounter value={locations.length} />
               </div>
               <div className="mt-0.5 text-xs font-medium text-[#475569] dark:text-slate-400">
                 Mapped Campus Buildings & Landmarks
@@ -308,7 +405,7 @@ export const HomeView: React.FC = () => {
             </div>
             <div>
               <div className="font-mono text-2xl font-bold tabular-nums text-[#172554] dark:text-[#F1F5F9]">
-                {departments.length}
+                <AnimatedCounter value={departments.length} />
               </div>
               <div className="mt-0.5 text-xs font-medium text-[#475569] dark:text-slate-400">
                 Academic & Management Departments
@@ -316,7 +413,7 @@ export const HomeView: React.FC = () => {
             </div>
             <div>
               <div className="font-mono text-2xl font-bold tabular-nums text-[#172554] dark:text-[#F1F5F9]">
-                {facilities.length}
+                <AnimatedCounter value={facilities.length} />
               </div>
               <div className="mt-0.5 text-xs font-medium text-[#475569] dark:text-slate-400">
                 Student Facilities & Essential Services
@@ -324,13 +421,13 @@ export const HomeView: React.FC = () => {
             </div>
             <div>
               <div className="font-mono text-2xl font-bold tabular-nums text-blue-700 dark:text-[#38BDF8]">
-                100%
+                <AnimatedCounter value={100} suffix="%" />
               </div>
               <div className="mt-0.5 text-xs font-medium text-[#475569] dark:text-slate-400">
                 Step-Free Accessible Route Coverage
               </div>
             </div>
-          </div>
+          </motion.div>
         </div>
       </section>
 
@@ -356,16 +453,22 @@ export const HomeView: React.FC = () => {
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          {quickAccessItems.map((item) => {
+          {quickAccessItems.map((item, idx) => {
             const Icon = item.icon;
             return (
-              <button
+              <motion.button
                 key={item.label}
+                initial={{ opacity: 0, y: 18 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.15 }}
+                transition={{ duration: 0.36, delay: idx * 0.04, ease: EASE_OUT }}
+                whileHover={{ y: -3 }}
+                whileTap={{ scale: 0.98 }}
                 type="button"
                 onClick={item.action}
-                className="group flex items-start gap-4 rounded-xl border border-slate-200 dark:border-[#304158] bg-white dark:bg-[#1B2B40] p-4 text-left shadow-xs dark:shadow-none hover:border-blue-600 dark:hover:border-[#38BDF8]/60 hover:bg-blue-50/35 dark:hover:bg-[#24364D] transition-all duration-200 hover:-translate-y-0.5 cursor-pointer"
+                className="group flex items-start gap-4 rounded-xl border border-slate-200 dark:border-[#304158] bg-white dark:bg-[#1B2B40] p-4 text-left shadow-xs dark:shadow-none hover:border-blue-600 dark:hover:border-[#38BDF8]/60 hover:bg-blue-50/35 dark:hover:bg-[#24364D] hover:shadow-md dark:hover:shadow-[0_12px_28px_-12px_rgba(56,189,248,0.22)] transition-colors duration-200 cursor-pointer"
               >
-                <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-blue-50 dark:bg-[#24364D] text-blue-700 dark:text-[#38BDF8] border border-blue-100 dark:border-transparent group-hover:bg-blue-700 dark:group-hover:bg-[#38BDF8] group-hover:text-white dark:group-hover:text-[#0B1522] transition-colors duration-200 shrink-0">
+                <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-blue-50 dark:bg-[#24364D] text-blue-700 dark:text-[#38BDF8] border border-blue-100 dark:border-transparent group-hover:bg-blue-700 dark:group-hover:bg-[#38BDF8] group-hover:text-white dark:group-hover:text-[#0B1522] group-hover:scale-105 transition-all duration-200 shrink-0">
                   <Icon className="h-5 w-5" />
                 </span>
                 <div className="min-w-0">
@@ -376,7 +479,7 @@ export const HomeView: React.FC = () => {
                     {item.sub}
                   </div>
                 </div>
-              </button>
+              </motion.button>
             );
           })}
         </div>
@@ -406,10 +509,15 @@ export const HomeView: React.FC = () => {
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 flex-1">
-              {frequentlyVisited.map((loc) => (
-                  <div
+              {frequentlyVisited.map((loc, idx) => (
+                  <motion.div
                     key={loc.id}
-                    className="flex flex-col justify-between rounded-xl border border-slate-200 dark:border-[#304158] bg-white dark:bg-[#1B2B40] p-4 shadow-xs dark:shadow-none hover:border-slate-300 dark:hover:border-[#38BDF8]/45 transition-all duration-200 hover:-translate-y-0.5"
+                    initial={{ opacity: 0, y: 16 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true, amount: 0.12 }}
+                    transition={{ duration: 0.36, delay: idx * 0.05, ease: EASE_OUT }}
+                    whileHover={{ y: -3 }}
+                    className="flex flex-col justify-between rounded-xl border border-slate-200 dark:border-[#304158] bg-white dark:bg-[#1B2B40] p-4 shadow-xs dark:shadow-none hover:border-slate-300 dark:hover:border-[#38BDF8]/45 hover:shadow-md dark:hover:shadow-[0_12px_28px_-12px_rgba(56,189,248,0.18)] transition-colors duration-200"
                   >
                     <div className="flex items-start gap-3">
                       <LocationAvatar location={loc} size="md" className="mt-0.5" />
@@ -445,7 +553,7 @@ export const HomeView: React.FC = () => {
                         <span>Navigate Here</span>
                       </button>
                     </div>
-                  </div>
+                  </motion.div>
                 ))}
             </div>
           </div>
@@ -557,7 +665,13 @@ export const HomeView: React.FC = () => {
       <section className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
           {/* Campus Gates */}
-          <div className="lg:col-span-7 rounded-2xl border border-slate-200 dark:border-[#304158] bg-white dark:bg-[#1B2B40] shadow-xs dark:shadow-none overflow-hidden">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.15 }}
+            transition={{ duration: 0.44, ease: EASE_OUT }}
+            className="lg:col-span-7 rounded-2xl border border-slate-200 dark:border-[#304158] bg-white dark:bg-[#1B2B40] shadow-xs dark:shadow-none overflow-hidden"
+          >
             <div className="group relative h-44 sm:h-52 w-full bg-[#101C2C] overflow-hidden">
               <img
                 src={CAMPUS_IMAGES.entrance}
@@ -625,10 +739,16 @@ export const HomeView: React.FC = () => {
                 </div>
               ))}
             </div>
-          </div>
+          </motion.div>
 
           {/* Emergency Services Card */}
-          <div className="lg:col-span-5 rounded-2xl border border-red-200 dark:border-rose-500/30 bg-red-50/70 dark:bg-[#1B2B40] p-6 flex flex-col justify-between space-y-4">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.15 }}
+            transition={{ duration: 0.44, delay: 0.08, ease: EASE_OUT }}
+            className="lg:col-span-5 rounded-2xl border border-red-200 dark:border-rose-500/30 bg-red-50/70 dark:bg-[#1B2B40] p-6 flex flex-col justify-between space-y-4"
+          >
             <div className="space-y-3">
               <div className="flex items-center gap-2 text-red-800 dark:text-rose-400">
                 <ShieldAlert className="h-5 w-5 shrink-0" />
@@ -678,7 +798,7 @@ export const HomeView: React.FC = () => {
                 <span>Security Gate</span>
               </button>
             </div>
-          </div>
+          </motion.div>
         </div>
       </section>
 
